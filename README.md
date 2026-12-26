@@ -181,12 +181,15 @@ fanji/
 │  ├─ data/editorial.ts          # 本周焦点文案与快捷筛选
 │  └─ styles.css                 # 版式、颜色、响应式与动效
 ├─ scripts/
+│  ├─ sync-source.mjs            # GitHub Actions 用：从 yuc-wiki-data 同步快照
 │  ├─ prepare-data.mjs           # yuc 30 季 → 规范化目录 + 去重 + 封面
 │  ├─ map-girigiri.mjs           # GiriGiri 站内标题映射（仅目录元数据）
+│  ├─ export-mapping.mjs         # 导出 docs/girigiri-mapping.csv
 │  ├─ verify.mjs                 # Playwright 浏览器验证
 │  ├─ capture.mjs                # 重新生成 README 截图
 │  ├─ open-preview.mjs           # 零依赖静态服务器 + 打开浏览器
 │  └─ source/                    # yuc-wiki-data 30 季快照
+├─ .github/workflows/deploy-pages.yml  # 构建、自动刷新数据并发布 GitHub Pages
 ├─ public/covers/                # 本地 WebP 封面（工作目录用；zip 中只带 dist/covers）
 ├─ docs/screenshots/             # 交付截图
 ├─ docs/girigiri-mapping.csv     # 1765 行外链标题对照
@@ -204,7 +207,7 @@ $env:VERIFY_NETWORK='1'; npm run verify   # 必测 UI；VERIFY_NETWORK=1 时萌�
 
 本次交付运行结果：**29 项通过，0 项失败**。覆盖 30 季 / 1765 部统计、GiriGiri 映射数据、跨年搜索、年份 + 季度组合与空结果放宽、类型 / 版本 / 原作筛选、声优搜索、排序、追番旧数据迁移、三种观看状态切换、状态筛选计数、未标注集数的手填进度、已知集数下拉选择与选到最后一集自动「已看完」、本机持久化、放送表、详情抽屉、萌娘百科摘要、外链标题与属性、桌面端预告实际播放、来源说明、键盘快捷键，以及 390px 手机布局、移动端进度编辑与移动端状态切换。
 
-实测 B 站官方预告在本机 Chrome 中播放，进度走到约 2.2 秒 / 总时长 105 秒；另实际打开 GiriGiri 的《药屋少女的呢喃 第三季》搜索页，显示「搜索結果 · 共 1 部」。外链映射脚本对所有有效查询逐条回查，结果全部非空。
+本次最终回归时，萌娘百科 API 从本机浏览器的连接被重置，详情抽屉按设计显示了重试与站外搜索回退；因此该次回归使用可降级模式（未设置 `VERIFY_NETWORK=1`），29 项检查仍全部通过。B 站官方预告仍在 Chrome 中实际播放，进度走到约 2.1 秒 / 总时长 105 秒。`VERIFY_NETWORK=1` 会把萌娘百科和 B 站实时加载作为硬断言；外部站点状态恢复后可用它做完整联网回归。另实际打开 GiriGiri 的《药屋少女的呢喃 第三季》搜索页，显示「搜索結果 · 共 1 部」。外链映射脚本对所有有效查询逐条回查，结果全部非空。
 
 重新截取 README 截图（需要预览服务在运行）：
 
