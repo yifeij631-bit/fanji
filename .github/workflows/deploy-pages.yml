@@ -1,0 +1,91 @@
+name: Deploy Fanji to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Sunday 18:23 UTC = Monday 02:23 Hong Kong. Upstream updates are small and
+    # infrequent, so a weekly refresh keeps the public site current.
+    - cron: '23 18 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Restore GiriGiri query cache
+        uses: actions/cache@v6
+        with:
+          path: .tmp/girigiri-search-cache.json
+          key: girigiri-search-cache-${{ github.run_id }}
+          restore-keys: |
+            girigiri-search-cache-
+
+      - name: Sync upstream yuc-wiki-data snapshot
+        run: npm run data:sync
+
+      - name: Rebuild catalog and covers
+        run: npm run data:build
+
+      - name: Map GiriGiri outbound titles
+        run: npm run girigiri:map
+
+      - name: Export mapping CSV
+        run: npm run export:mapping
+
+      - name: Build static site
+        run: npm run build
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+      - name: Commit refreshed data snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scripts/source/yuc-index.json scripts/source/seasons-*.json src/data/catalog.json docs/girigiri-mapping.csv
+          if git diff --cached --quiet; then
+            echo "No data changes to commit."
+          else
+            git commit -m "chore(data): refresh catalog $(date -u +%F) [skip ci]"
+            git push
+          fi

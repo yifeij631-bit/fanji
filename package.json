@@ -1,0 +1,32 @@
+{
+  "name": "fanji-prototype",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "description": "番迹 — 动漫新番搜索、筛选与正版观看入口试用品",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "demo": "node scripts/open-preview.mjs",
+    "data:sync": "node scripts/sync-source.mjs",
+    "data:build": "node scripts/prepare-data.mjs",
+    "girigiri:map": "node scripts/map-girigiri.mjs",
+    "export:mapping": "node scripts/export-mapping.mjs",
+    "capture": "node scripts/capture.mjs",
+    "verify": "npm run build && node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
