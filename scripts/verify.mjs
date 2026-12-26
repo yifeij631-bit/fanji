@@ -80,6 +80,13 @@ const browser = await chromium.launch({
   headless: true,
   args: ['--autoplay-policy=no-user-gesture-required'],
 });
+const PUBLIC_BASE = Boolean(process.env.FANJI_URL);
+const NAVIGATION_OPTIONS = PUBLIC_BASE
+  ? { waitUntil: 'domcontentloaded', timeout: 90000 }
+  : { waitUntil: 'networkidle' };
+async function waitForApp(page) {
+  await page.waitForSelector('.hero-title', { timeout: PUBLIC_BASE ? 60000 : 15000 });
+}
 
 const passed = [];
 const failures = [];
@@ -145,7 +152,8 @@ try {
   const desktopErrors = [];
   const page = await desktopContext.newPage();
   attachErrorCollectors(page, desktopErrors);
-  await page.goto(BASE, { waitUntil: 'networkidle' });
+  await page.goto(BASE, NAVIGATION_OPTIONS);
+  if (PUBLIC_BASE) await waitForApp(page);
   await page.waitForFunction(() => document.fonts.status === 'loaded');
 
   await step('首页加载、标题与无横向溢出', async () => {
@@ -335,7 +343,8 @@ try {
       localStorage.removeItem('fanji:follows:v2');
       localStorage.setItem('fanji:bookmarks:v1', JSON.stringify(['2026-10:15346d0a']));
     });
-    await page.reload({ waitUntil: 'networkidle' });
+    await page.reload(NAVIGATION_OPTIONS);
+    if (PUBLIC_BASE) await waitForApp(page);
     await page.waitForTimeout(350);
     assert.match(norm(await page.locator('.nav-link').filter({ hasText: '我的追番' }).innerText()), /我的追番 1/);
     const migrated = await page.evaluate(() => JSON.parse(localStorage.getItem('fanji:follows:v2') || '{}'));
@@ -354,7 +363,8 @@ try {
     assert.equal(norm(await page.locator('.follow-status-option.is-active').innerText()), '没开始看');
     assert.equal(await page.locator('.follow-progress').count(), 0);
 
-    await page.reload({ waitUntil: 'networkidle' });
+    await page.reload(NAVIGATION_OPTIONS);
+    if (PUBLIC_BASE) await waitForApp(page);
     await page.waitForTimeout(300);
     assert.match(norm(await page.locator('.nav-link').filter({ hasText: '我的追番' }).innerText()), /我的追番 1/);
     await page.locator('.nav-link').filter({ hasText: '我的追番' }).click();
@@ -612,7 +622,8 @@ try {
   const mobileErrors = [];
   const mobile = await mobileContext.newPage();
   attachErrorCollectors(mobile, mobileErrors);
-  await mobile.goto(BASE, { waitUntil: 'networkidle' });
+  await mobile.goto(BASE, NAVIGATION_OPTIONS);
+  if (PUBLIC_BASE) await waitForApp(mobile);
   await mobile.waitForTimeout(350);
 
   await step('移动端无横向溢出，顶部导航切换为底部固定栏', async () => {
