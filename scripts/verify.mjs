@@ -42,7 +42,11 @@ const sleep = (milliseconds) => new Promise((resolve) => setTimeout(resolve, mil
 
 async function reachable() {
   try {
-    const response = await fetch(BASE, { signal: AbortSignal.timeout(1500) });
+    // Local preview answers in milliseconds; public Pages can take several
+    // seconds from this network before the first byte arrives.
+    const response = await fetch(BASE, {
+      signal: AbortSignal.timeout(process.env.FANJI_URL ? 15000 : 1500),
+    });
     return response.ok;
   } catch {
     return false;
